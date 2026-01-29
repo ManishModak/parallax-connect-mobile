@@ -7,3 +7,8 @@
 **Vulnerability:** Unbounded memory consumption when reading uploaded files. `await file.read()` loads the entire file into RAM, bypassing spooling benefits if the file is large.
 **Learning:** `MAX_IMAGE_BYTES` check was performed *after* reading the file, rendering it ineffective against memory exhaustion DoS.
 **Prevention:** Always read uploaded files in chunks and enforce size limits incrementally.
+
+## 2025-02-14 - Proxy-Induced Denial of Service (DoS)
+**Vulnerability:** The rate limiting logic in `server/auth/password.py` relied solely on `request.client.host`. In environments behind a proxy (Load Balancer, Nginx), this IP is the proxy's IP. Consequently, blocking one attacker effectively blocked all legitimate traffic flowing through that proxy.
+**Learning:** Default client IP extraction is insufficient for production environments. Applications must explicitly handle `X-Forwarded-For` or use middleware that populates `request.client` correctly based on trusted proxies.
+**Prevention:** Implement robust client IP extraction logic that prioritizes `X-Forwarded-For` when `request.client.host` is likely a proxy, or configure the ASGI server (Uvicorn) with `forwarded_allow_ips="*"`.

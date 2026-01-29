@@ -16,6 +16,7 @@ class TestRateLimiter(unittest.IsolatedAsyncioTestCase):
     async def test_successful_login(self):
         req = MagicMock(spec=Request)
         req.client.host = "1.2.3.4"
+        req.headers.get.return_value = None
 
         # Should succeed
         result = await check_password(x_password="correct-password", request=req)
@@ -27,6 +28,7 @@ class TestRateLimiter(unittest.IsolatedAsyncioTestCase):
     async def test_failed_login_rate_limit(self):
         req = MagicMock(spec=Request)
         req.client.host = "5.6.7.8"
+        req.headers.get.return_value = None
 
         # Fail 5 times (LIMIT)
         for _ in range(5):
@@ -48,6 +50,7 @@ class TestRateLimiter(unittest.IsolatedAsyncioTestCase):
     async def test_block_expiry(self):
         req = MagicMock(spec=Request)
         req.client.host = "9.10.11.12"
+        req.headers.get.return_value = None
 
         # Manually block with a future timestamp
         future_time = time.time() + 300
