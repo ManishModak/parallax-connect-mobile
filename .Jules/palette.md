@@ -20,3 +20,8 @@
 
 **Learning:** Small icons with tight padding (e.g., < 24dp) are difficult to tap accurately.
 **Action:** Ensure interactive elements have a hit test area of at least 40x40dp (or close to it) by increasing padding or using `IconButton`/`InkWell` with larger constraints.
+
+## 2025-05-20 - Keyboard Shortcut Discovery
+
+**Learning:** Power-user shortcuts (like `Cmd+Enter`) remain undiscoverable without explicit hints.
+**Action:** Expose keyboard shortcuts in tooltips for primary actions (e.g., 'Send (Cmd+Enter)') to improve discoverability.
