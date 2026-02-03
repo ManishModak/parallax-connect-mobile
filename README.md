@@ -18,6 +18,10 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/🏆_WINNER-Gradient_Network_Hackathon_2026-gold?style=for-the-badge" alt="Hackathon Winner"/>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Python-3.10+-blue?logo=python" alt="Python"/>
   <img src="https://img.shields.io/badge/Flutter-3.9+-02569B?logo=flutter" alt="Flutter"/>
   <img src="https://img.shields.io/badge/Parallax-Powered-00C853?logo=nvidia" alt="Parallax"/>
@@ -26,9 +30,9 @@
 
 ---
 
-## 🏆 Built for the Parallax Hackathon
+## 🏆 Winner — Gradient Network Hackathon 2026
 
-This project was built for the **"Build your own AI lab"** competition hosted by [Gradient](https://gradient.network/) and [TheAhmadOsman](https://x.com/TheAhmadOsman).
+This project **won** the **"Build your own AI lab"** competition hosted by [Gradient](https://gradient.network/) and [TheAhmadOsman](https://x.com/TheAhmadOsman).
 
 **Track 2 Submission**: Building Applications — Demonstrating how local AI can solve real problems with privacy and cost-efficiency at its core.
 
