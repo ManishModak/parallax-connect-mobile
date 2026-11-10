@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/🏆_WINNER-Gradient_Network_Hackathon_2026-gold?style=for-the-badge" alt="Hackathon Winner"/>
+  <img src="https://img.shields.io/badge/🏆_WINNER-Gradient_Network_Hackathon_2025-gold?style=for-the-badge" alt="Hackathon Winner"/>
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@
 
 ---
 
-## 🏆 Winner — Gradient Network Hackathon 2026
+## 🏆 Winner — Gradient Network Hackathon 2025
 
 This project **won** the **"Build your own AI lab"** competition hosted by [Gradient](https://gradient.network/) and [TheAhmadOsman](https://x.com/TheAhmadOsman).
 
