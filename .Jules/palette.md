@@ -20,3 +20,8 @@
 
 **Learning:** Small icons with tight padding (e.g., < 24dp) are difficult to tap accurately.
 **Action:** Ensure interactive elements have a hit test area of at least 40x40dp (or close to it) by increasing padding or using `IconButton`/`InkWell` with larger constraints.
+
+## 2025-05-27 - Keyboard Shortcuts in Mobile Apps
+
+**Learning:** Even mobile-first apps are often used on tablets with keyboards or desktop environments (Flutter). Users expect standard shortcuts like Cmd+Enter to send messages.
+**Action:** Use `CallbackShortcuts` to implement standard keyboard accelerators and surface them via tooltips that adapt to the platform (e.g., Cmd vs Ctrl).
