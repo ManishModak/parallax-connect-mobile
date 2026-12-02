@@ -99,6 +99,18 @@ class RateLimiter:
 _rate_limiter = RateLimiter()
 
 
+def get_client_ip(request: Request) -> str:
+    """
+    Safely extract client IP, prioritizing X-Forwarded-For to handle proxies.
+    Returns the first IP in the X-Forwarded-For list, or falls back to host.
+    """
+    forwarded = request.headers.get("X-Forwarded-For")
+    if forwarded:
+        # X-Forwarded-For: client, proxy1, proxy2
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
 def setup_password():
     """Prompt user for optional password protection with confirmation."""
     # Skip auth entirely in MOCK or DEBUG/dev scenarios
@@ -159,7 +171,7 @@ async def check_password(
     if SERVER_MODE == "MOCK":
         return True
 
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = get_client_ip(request)
 
     # Check rate limit before anything else
     if _rate_limiter.is_blocked(client_ip):
