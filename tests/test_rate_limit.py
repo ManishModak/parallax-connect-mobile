@@ -1,9 +1,9 @@
 import unittest
 import time
-import asyncio
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 from fastapi import Request, HTTPException
 from server.auth.password import check_password, set_password, _rate_limiter
+
 
 class TestRateLimiter(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
@@ -16,6 +16,7 @@ class TestRateLimiter(unittest.IsolatedAsyncioTestCase):
     async def test_successful_login(self):
         req = MagicMock(spec=Request)
         req.client.host = "1.2.3.4"
+        req.headers.get.return_value = None
 
         # Should succeed
         result = await check_password(x_password="correct-password", request=req)
@@ -27,6 +28,7 @@ class TestRateLimiter(unittest.IsolatedAsyncioTestCase):
     async def test_failed_login_rate_limit(self):
         req = MagicMock(spec=Request)
         req.client.host = "5.6.7.8"
+        req.headers.get.return_value = None
 
         # Fail 5 times (LIMIT)
         for _ in range(5):
@@ -48,6 +50,7 @@ class TestRateLimiter(unittest.IsolatedAsyncioTestCase):
     async def test_block_expiry(self):
         req = MagicMock(spec=Request)
         req.client.host = "9.10.11.12"
+        req.headers.get.return_value = None
 
         # Manually block with a future timestamp
         future_time = time.time() + 300
@@ -90,6 +93,35 @@ class TestRateLimiter(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn(old_ip, _rate_limiter.failed_attempts)
         self.assertIn(recent_ip, _rate_limiter.failed_attempts)
         self.assertNotIn(old_ip, _rate_limiter.blocked_ips)
+
+    async def test_spoofing_attempt_direct_connection(self):
+        """
+        If a request comes directly (not from localhost), any X-Forwarded-For header
+        should be IGNORED to prevent spoofing.
+        """
+        attacker_ip = "192.168.1.66"
+        spoofed_ip = "8.8.8.8"
+
+        req = MagicMock(spec=Request)
+        req.client.host = attacker_ip
+        req.headers.get.side_effect = lambda k: (
+            spoofed_ip if k == "x-forwarded-for" else None
+        )
+
+        # Fail 5 times
+        for _ in range(5):
+            with self.assertRaises(HTTPException):
+                await check_password(x_password="wrong", request=req)
+
+        # 6th time -> Blocked
+        with self.assertRaises(HTTPException) as cm:
+            await check_password(x_password="wrong", request=req)
+        self.assertEqual(cm.exception.status_code, 429)
+
+        # Verify ATTACKER IP is blocked, NOT Spoofed IP
+        self.assertIn(attacker_ip, _rate_limiter.blocked_ips)
+        self.assertNotIn(spoofed_ip, _rate_limiter.blocked_ips)
+
 
 if __name__ == "__main__":
     unittest.main()

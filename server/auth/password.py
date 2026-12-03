@@ -28,7 +28,9 @@ class RateLimiter:
     def __init__(self, max_attempts: int = 5, block_duration: int = 300):
         self.max_attempts = max_attempts
         self.block_duration = block_duration  # seconds
-        self.failed_attempts: Dict[str, Tuple[int, float]] = {}  # ip -> (count, first_fail_time)
+        self.failed_attempts: Dict[str, Tuple[int, float]] = (
+            {}
+        )  # ip -> (count, first_fail_time)
         self.blocked_ips: Dict[str, float] = {}  # ip -> unblock_time
         self._access_counter = 0
 
@@ -46,7 +48,7 @@ class RateLimiter:
             else:
                 del self.blocked_ips[ip]  # Unblock if time passed
                 if ip in self.failed_attempts:
-                    del self.failed_attempts[ip] # Reset counter
+                    del self.failed_attempts[ip]  # Reset counter
         return False
 
     def record_failure(self, ip: str):
@@ -73,7 +75,9 @@ class RateLimiter:
     def block_ip(self, ip: str):
         """Block an IP address."""
         self.blocked_ips[ip] = time.time() + self.block_duration
-        logger.warning(f"🚫 IP {ip} blocked for {self.block_duration}s due to too many failed auth attempts.")
+        logger.warning(
+            f"🚫 IP {ip} blocked for {self.block_duration}s due to too many failed auth attempts."
+        )
 
     def reset(self, ip: str):
         """Reset attempts for an IP (e.g. on successful login)."""
@@ -86,9 +90,7 @@ class RateLimiter:
         """Remove old entries to prevent memory leaks."""
         now = time.time()
         # Remove expired blocks
-        self.blocked_ips = {
-            ip: t for ip, t in self.blocked_ips.items() if t > now
-        }
+        self.blocked_ips = {ip: t for ip, t in self.blocked_ips.items() if t > now}
         # Remove old failed attempts (older than 1 hour)
         self.failed_attempts = {
             ip: (c, t) for ip, (c, t) in self.failed_attempts.items() if now - t < 3600
@@ -97,6 +99,28 @@ class RateLimiter:
 
 # Global rate limiter instance
 _rate_limiter = RateLimiter()
+
+
+def get_client_ip(request: Request) -> str:
+    """
+    Get client IP.
+
+    Security:
+    - If request comes from localhost (proxy/ngrok), trust the LAST IP in X-Forwarded-For.
+      (Assumes local proxy appends the real client IP).
+    - If request comes from elsewhere (LAN/Direct), ignore X-Forwarded-For to prevent spoofing.
+    """
+    client_host = request.client.host if request.client else "unknown"
+
+    # Only trust headers from local proxies (e.g. Ngrok, local Nginx)
+    if client_host in ("127.0.0.1", "::1", "localhost"):
+        forwarded = request.headers.get("x-forwarded-for")
+        if forwarded:
+            # X-Forwarded-For: <spoofed>, <real_client_ip>
+            # We take the LAST one added by our trusted local proxy
+            return forwarded.split(",")[-1].strip()
+
+    return client_host
 
 
 def setup_password():
@@ -159,7 +183,7 @@ async def check_password(
     if SERVER_MODE == "MOCK":
         return True
 
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = get_client_ip(request)
 
     # Check rate limit before anything else
     if _rate_limiter.is_blocked(client_ip):
